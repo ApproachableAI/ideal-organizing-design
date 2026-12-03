@@ -48,3 +48,4 @@ All settings are in the `CONFIG` block at the top of `Code.gs`: the line to watc
 
 - Dry run against the previous 48 hours of real calls: 39 calls; 18 already logged by Allo (left alone), 4 test-line calls ignored, 2 call notes and 4 new-caller boxes it would add, and 11 outbound calls for the review sheet. None of the 6 additions already had an Allo note anywhere in Streak, so there were no duplicates.
 - Full write test on the ZZ SANDBOX pipeline with a made-up caller: box, fields, contact, task and call note all created; a re-check then recognised the note and wouldn't write it again. The test box and contact were deleted afterwards.
+- December 3, before going live: the first dry run in info@'s Apps Script wanted to add 8 notes for outbound calls nobody answered. Allo leaves those out on purpose, so the script now ignores them. The re-run (36 calls, 13 already logged, 1 note, 2 new boxes, 4 review rows) was approved and the trigger installed.

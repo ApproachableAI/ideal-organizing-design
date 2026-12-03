@@ -10,6 +10,7 @@ Allo's built-in Streak integration already logs calls for people who are on a St
 | Caller is on a box, but Allo didn't log the call within 3 hours | Adds the call note (summary, who handled it, recording link) to every box the caller is on, in the same layout Allo uses. |
 | **New caller, not on any box (inbound)** | Creates a Streak contact and a box in **NEW PIPELINE**, stage *New Lead / Initial Outreach Sent*, Lead Source *Phone Call*, with Inquiry Date, Caller Phone and Lead Summary filled in, plus a **"Call this lead"** task (due an hour later, or 9 AM the next weekday after hours). The call note follows on the next run. |
 | Outbound call to someone not on any box | No box is created. The call is listed on the Google Sheet **"Allo calls with no Streak box"** (in info@'s Drive) for someone to review. |
+| Outbound calls that never connected (no answer) | Ignored, as Allo does. |
 | Team phones and test lines | Ignored (list in `SKIP_NUMBERS`). |
 
 There is only ever one call note per call: before writing, the script checks whether Allo (or the script itself) already put one there.

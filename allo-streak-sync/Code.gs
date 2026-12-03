@@ -42,8 +42,12 @@ var CONFIG = {
   FIELD_CALLER_PHONE: '1081',
   FIELD_LEAD_SUMMARY: '1078',
 
-  // Numbers that never create boxes or notes (team phones and test lines).
-  SKIP_NUMBERS: ['+14077028915', '+17196415169', '+17192806984'],
+  // Numbers that never create boxes or notes (team phones and test lines):
+  // Tria's 407 cell, Ty, the 719 spare line, Jenn.
+  SKIP_NUMBERS: ['+14077028915', '+17196415169', '+17192806984', '+17576330265'],
+
+  // Outbound calls with these results never connected; they're ignored (Allo doesn't log them either).
+  UNCONNECTED_RESULTS: ['CLOSED', 'FAILED', 'FAILED_EXTERNAL', 'BLOCKED'],
 
   // Wait this long after a call before acting, so Allo can finish its summary.
   MIN_AGE_MINUTES: 10,
@@ -113,6 +117,9 @@ function runSync_(now) {
 
     if (CONFIG.SKIP_NUMBERS.indexOf(number) !== -1) {
       markDone_(state, call.id, 'skip', now); summary.skipped++; return;
+    }
+    if (call.direction === 'OUTBOUND' && CONFIG.UNCONNECTED_RESULTS.indexOf(call.result) !== -1) {
+      markDone_(state, call.id, 'unconnected', now); summary.skipped++; return;
     }
     if (ageMin < CONFIG.MIN_AGE_MINUTES) { summary.waiting++; return; }
 

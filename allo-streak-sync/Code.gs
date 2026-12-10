@@ -105,9 +105,24 @@ function dryRun() {
 function runSync_(now) {
   var state = loadState_();
   var calls = fetchAlloCalls_(new Date(now - CONFIG.LOOKBACK_HOURS * 3600000));
-  var summary = { seen: calls.length, native: 0, noted: 0, created: 0, review: 0, waiting: 0, skipped: 0 };
+  var summary = { seen: calls.length, native: 0, noted: 0, created: 0, review: 0, waiting: 0, skipped: 0, errors: 0 };
+  var errors = [];
 
   calls.forEach(function (call) {
+    // One bad call must never stop the others: log it, retry it next run, carry on.
+    try { syncOneCall_(call, state, summary, now); }
+    catch (e) { summary.errors++; errors.push(call.id + ': ' + e.message); Logger.log('Call ' + call.id + ' failed: ' + e.message); }
+  });
+
+  pruneState_(state, now);
+  saveState_(state);
+  Logger.log(JSON.stringify(summary));
+  // Still mark the run as failed in Executions (and Google's failure email) when a call errored.
+  if (errors.length) throw new Error(errors.length + ' call(s) failed; the rest synced. ' + errors.join(' | ').slice(0, 900));
+  return summary;
+}
+
+function syncOneCall_(call, state, summary, now) {
     var rec = state.calls[call.id];
     if (rec && rec.done) return;
 
@@ -122,6 +137,12 @@ function runSync_(now) {
       markDone_(state, call.id, 'unconnected', now); summary.skipped++; return;
     }
     if (ageMin < CONFIG.MIN_AGE_MINUTES) { summary.waiting++; return; }
+
+    // The team deleted the box this script made for this call (spam, personal, duplicate): leave it deleted.
+    if (rec && rec.box && rec.box !== 'dry-run' && !boxExists_(rec.box)) {
+      if (state.numbers[number] && state.numbers[number].box === rec.box) delete state.numbers[number];
+      markDone_(state, call.id, 'box-deleted', now); summary.skipped++; return;
+    }
 
     var boxKeys = boxesForNumber_(number, state);
 
@@ -149,12 +170,6 @@ function runSync_(now) {
     full = (full && full.data) ? full.data : (full || call);
     boxKeys.forEach(function (bk) { writeCallNote_(bk, full, start); });
     markDone_(state, call.id, 'noted', now); summary.noted++;
-  });
-
-  pruneState_(state, now);
-  saveState_(state);
-  Logger.log(JSON.stringify(summary));
-  return summary;
 }
 
 // ---------------------------------------------------------------------------
@@ -214,7 +229,10 @@ function streak_(method, path, body) {
 function boxesForNumber_(number, state) {
   var keys = {};
   var remembered = state.numbers[number];
-  if (remembered) keys[remembered.box] = true;
+  if (remembered) {
+    if (remembered.box === 'dry-run' || boxExists_(remembered.box)) keys[remembered.box] = true;
+    else delete state.numbers[number];
+  }
 
   var res = streak_('get', '/api/v1/search?query=' + encodeURIComponent(number));
   var contacts = (res && res.results && res.results.contacts) || [];
@@ -237,7 +255,9 @@ function hasAlloNote_(boxKeys, call, start) {
   var dir = call.direction === 'INBOUND' ? 'Inbound' : 'Outbound';
   var windowMs = CONFIG.MATCH_WINDOW_MINUTES * 60000;
   return boxKeys.some(function (bk) {
-    var r = streak_('get', '/api/v2/boxes/' + bk + '/meetings');
+    var r;
+    try { r = streak_('get', '/api/v2/boxes/' + bk + '/meetings'); }
+    catch (e) { if (e.code === 404) return false; throw e; }
     return ((r && r.results) || []).some(function (m) {
       var text = stripTags_(m.notes);
       return m.meetingType === 'CALL_LOG' &&
@@ -245,6 +265,17 @@ function hasAlloNote_(boxKeys, call, start) {
         Math.abs(m.startTimestamp - start) <= windowMs;
     });
   });
+}
+
+/** False if the box was deleted in Streak. Cached for one run. */
+var BOX_EXISTS_ = {};
+function boxExists_(boxKey) {
+  if (boxKey in BOX_EXISTS_) return BOX_EXISTS_[boxKey];
+  var ok = true;
+  try { streak_('get', '/api/v1/boxes/' + boxKey); }
+  catch (e) { if (e.code === 404) ok = false; else throw e; }
+  BOX_EXISTS_[boxKey] = ok;
+  return ok;
 }
 
 function createLeadBox_(call, number, now) {
@@ -384,7 +415,9 @@ function fetchJson_(url, opts) {
       return text ? JSON.parse(text) : {};
     }
     if (code < 500 && code !== 429) {
-      throw new Error(opts.method.toUpperCase() + ' ' + url.split('?')[0] + ' failed: ' + code + ' ' + resp.getContentText().slice(0, 200));
+      var err = new Error(opts.method.toUpperCase() + ' ' + url.split('?')[0] + ' failed: ' + code + ' ' + resp.getContentText().slice(0, 200));
+      err.code = code;
+      throw err;
     }
     Utilities.sleep(2000 * (attempt + 1));
   }

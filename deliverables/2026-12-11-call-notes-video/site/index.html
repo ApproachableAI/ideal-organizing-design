@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1280px;height:720px;background:#F4F4F0;font-family:Lato,system-ui,sans-serif;overflow:hidden}
+#frame{position:absolute;left:125px;top:44px;width:1030px;height:600px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#fff}
+#frame img{position:absolute;left:0;top:0;width:1030px;height:600px;opacity:0;transition:opacity .5s}
+#frame img.on{opacity:1}
+#label{position:absolute;left:125px;top:10px;font-size:18px;font-weight:700;color:#3B5E26;transition:opacity .4s}
+.hs{position:absolute;pointer-events:auto}
+</style></head><body>
+<div id="label">In Allo</div>
+<div id="frame">
+<img id="a1" src="a1.png" class="on"><img id="a2" src="a2.png"><img id="s1" src="s1.png"><img id="s2" src="s2.png"><img id="s3" src="s3.png"><img id="s4" src="s4.png">
+</div>
+<script>
+const K=1030/894, OX=125, OY=44;
+const HS={ 'a1-title':[244,120,620,34], 'a1-player':[246,292,606,40],
+ 'a2-details':[245,198,622,186],
+ 's1-call':[380,408,290,82], 's1-comment':[380,128,305,86], 's1-commentbtn':[394,180,66,22], 's1-ask':[462,180,52,22],
+ 's1-summary':[708,208,130,48], 's1-autofill':[768,286,72,26],
+ 's2-note':[380,276,290,212], 's2-title':[390,350,280,58],
+ 's3-rec':[390,332,282,82],
+ 's4-text':[380,128,305,86], 's4-send':[646,177,28,28] };
+for(const [id,[x,y,w,h]] of Object.entries(HS)){const d=document.createElement('div');d.className='hs';d.id=id;
+ Object.assign(d.style,{left:OX+x*K+'px',top:OY+y*K+'px',width:w*K+'px',height:h*K+'px'});document.body.appendChild(d);}
+window.show=(id,label)=>{document.querySelectorAll('#frame img').forEach(i=>i.classList.toggle('on',i.id===id));
+ if(label)document.getElementById('label').textContent=label;};
+</script></body></html>

@@ -1,0 +1,73 @@
+{
+ "title": "Your call notes go into Streak on their own",
+ "url": "http://localhost:8091",
+ "viewport": {
+  "width": 1280,
+  "height": 720
+ },
+ "brand": {
+  "accent": "#AC7C18",
+  "cardBg": "rgba(59,94,38,.96)",
+  "cardText": "#F4F4F0",
+  "font": "Lato, Inter, system-ui, sans-serif",
+  "captionFont": "Lato",
+  "captionBg": "#222621"
+ },
+ "voice": {
+  "model": "seed_audio",
+  "voice_type": "element",
+  "voice_id": "75761f3b-5211-4c2d-b3fe-91f0ab0f521d",
+  "speech_rate": 14
+ },
+ "audio": {
+  "pause_cap": 0.45,
+  "pause_keep": 0.35,
+  "tail": 0.6
+ },
+ "titleCard": {
+  "heading": "Your call notes go into Streak on their own",
+  "lines": [
+   "A two-minute look, for Tria"
+  ]
+ },
+ "scenes": [
+  {
+   "say": "Hi Tria, it's Ty. This is a quick look at how your phone calls get into Streak, without you doing a thing.",
+   "show": "Title card, then the Allo call screen"
+  },
+  {
+   "say": "When you talk to someone on the Allo line, Allo writes a short summary of the call for you. It covers who called, what they needed, and what's next.",
+   "show": "Allo: call title ringed, then the Details bullets ringed",
+   "speech_rate": -20
+  },
+  {
+   "say": "A few minutes later, that summary shows up in the person's Streak box. Just open the box. The call note is right here.",
+   "show": "Streak: Caitlin's box, the call log ringed, then the note opened",
+   "speech_rate": -6
+  },
+  {
+   "say": "You can read the summary, and there's a link to the recording if you want to listen again.",
+   "show": "Note summary ringed, then the Recording link ringed",
+   "speech_rate": -20
+  },
+  {
+   "say": "If someone new calls, Streak makes them their own box in the New Pipeline. It's named Phone lead and comes with a task to call them back. If it turns out to be spam, just delete it.",
+   "show": "Text card: new callers get their own box",
+   "speech_rate": -20
+  },
+  {
+   "say": "Want to add your own note? Click here, type it, and click the arrow to save it. That's free, every time.",
+   "show": "Comment field ringed, the note typed, the arrow ringed",
+   "speech_rate": -6
+  },
+  {
+   "say": "Streak's AI buttons are the ones that use credits, like Ask, Summary and Autofill. For your calls, you don't need them. Allo already wrote the notes.",
+   "show": "Ask, Summary and Autofill ringed"
+  },
+  {
+   "say": "If anything looks different, just call or text me.",
+   "speech_rate": 16,
+   "show": "Closing card"
+  }
+ ]
+}

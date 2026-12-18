@@ -36,6 +36,6 @@ Hub knowledge is context for Claude only. It must never appear in client-facing 
 - `admin/feedback/index.html` — the feedback admin view (Supabase Auth login; four company logins).
 - `fb-config.js` — Supabase URL + anon public key (safe to publish; RLS enforces access).
 - `supabase/schema.sql` — the feedback table and Row Level Security policies. Anon inserts only; the four admin emails read and resolve.
-- `allo-streak-sync/` — Google Apps Script (runs in info@, every 15 minutes) that logs Allo calls Streak missed and creates NEW PIPELINE boxes for new inbound callers. README has setup and the test results. Live in info@ since December 3, 2026.
+- `allo-streak-sync/` — Google Apps Script (runs in info@, every 15 minutes) that logs Allo calls Streak missed and creates NEW PIPELINE boxes for new inbound callers. README has setup and the test results. Live in info@ since December 3, 2026. `TextReplies.gs` (same project) auto-replies to texts when the office is closed; built December 18.
 - `streak/live-capture-rules.md` — reference copy of the two live Streak capture rules and their formulas (live November 16, 2026).
 - **Deploys are Netlify API file-digest deploys, not GitHub-connected and never zip uploads** (the session proxy corrupts zip content types). The full redeploy recipe, Netlify site ID, brand tokens, pricing history, and every content decision live in the hub: `clients/ideal-organizing-design/48-Hour Blueprint.md`. Read that note before changing anything here.

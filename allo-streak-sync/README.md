@@ -52,3 +52,23 @@ All settings are in the `CONFIG` block at the top of `Code.gs`: the line to watc
 - Full write test on the ZZ SANDBOX pipeline with a made-up caller: box, fields, contact, task and call note all created; a re-check then recognised the note and wouldn't write it again. The test box and contact were deleted afterwards.
 - December 3, before going live: the first dry run in info@'s Apps Script wanted to add 8 notes for outbound calls nobody answered. Allo leaves those out on purpose, so the script now ignores them. The re-run (36 calls, 13 already logged, 1 note, 2 new boxes, 4 review rows) was approved and the trigger installed.
 - December 10: the sync had failed every run since December 9, 11:35 AM MT. The team had deleted or merged a Phone lead box the script remembered, and Streak answered 404. Fixed by checking that a remembered box still exists and by isolating each call's errors. Tested with a deleted-box case against live data (dry run).
+
+## Automatic text replies (`TextReplies.gs`)
+
+Allo can't auto-reply to an incoming text, so this file does it through Allo's API. Every 5 minutes it reads new texts to the 757 line. If one arrives while the office is closed, it texts back once from the 757 number:
+
+- **Evenings and weekends** (outside Mon-Fri 9-5 Eastern): "Hi, it's Ideal Organizing + Design! Thanks for your text. Our office is closed right now. We're open Mon-Fri, 9-5 Eastern, and we'll get back to you then."
+- **Closed dates** in `TEXTS.CLOSED_DATES`: "Hi, it's Ideal Organizing + Design! Thanks for your text. Our office is closed for the holidays. We'll get back to you as soon as we're back."
+
+It never replies more than once per person in 12 hours, to STOP/HELP and other opt-out words, to short codes, to team phones (`SKIP_NUMBERS`), or when anyone (a teammate, or Allo's missed-call text) already texted that person after their message or in the last 30 minutes. It only answers texts from the last hour, so turning it on never replies to old texts. Each reply is logged on the "Auto text replies" tab of the "Allo calls with no Streak box" sheet, and shows in Allo's conversation like any other text.
+
+**Setup (in the same Apps Script project, signed in as info@):**
+
+1. Click **+** beside Files › **Script**, name it `TextReplies`, and paste in `TextReplies.gs`. Save.
+2. The Allo key needs permission to send texts. In Allo › Settings › API, create a key with **Conversations: read** and **SMS: send**, and paste it over the `ALLO_API_KEY` Script Property. The call sync keeps working with it.
+3. Choose `dryRunTexts` and click **Run**. The log lists what it would have done with the last day's texts, and sends nothing.
+4. In `TextReplies.gs`, set `DRY_RUN: false`. Save. Then choose `installTextTrigger` and click **Run** once.
+
+**Closed dates:** add each date Tria announces to `CLOSED_DATES` (Eastern, `yyyy-mm-dd`). Allo's Closed mode switch and Gmail's auto-reply are separate and still switched by hand. **To pause text replies:** Triggers › delete the `replyToTexts` trigger.
+
+Tested December 18, 2026: hours logic at the edges (4:59 PM open, 5:00 PM closed, December 23 holiday, January 4 reopening at 9 AM), skip rules, a simulated Saturday batch (one reply per person; STOP, team phone and already-answered texts skipped; nothing sent twice), and a dry run on the last day of real texts.
